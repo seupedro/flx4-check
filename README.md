@@ -25,7 +25,18 @@ An orange control is a reason to test again, not proof of a defect. Click it on 
 
 ## Install
 
-You need macOS 13 or later and Apple's Command Line Tools (`xcode-select --install`).
+1. Download [FLX4-Check.dmg](https://github.com/seupedro/flx4-check/releases/latest/download/FLX4-Check.dmg) and open it.
+2. Drag **FLX4 Check** to **Applications**.
+3. Open the app. The first time, macOS says it could not verify it. Click **Done**, not **Move to Trash**.
+4. Go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to FLX4 Check. You only do this once.
+
+The warning appears because the app is not notarized by Apple, which requires a paid developer account. The full source is in this repository, and you can build it yourself instead.
+
+You need macOS 13 or later, on Apple silicon or Intel.
+
+### Build from source
+
+This only needs Apple's Command Line Tools (`xcode-select --install`), and an app built on your own Mac opens without the warning.
 
 ```sh
 git clone https://github.com/seupedro/flx4-check.git
@@ -33,8 +44,6 @@ cd flx4-check
 ./build.sh
 open "build/FLX4 Check.app"
 ```
-
-To keep it, drag `FLX4 Check.app` from the `build` folder to Applications.
 
 ## Run a test
 
@@ -56,7 +65,7 @@ To keep it, drag `FLX4 Check.app` from the `build` folder to Applications.
 
 - The app works offline and sends nothing anywhere. The last report and MIDI log stay in `~/Library/Application Support/flx4-check`.
 - It opens in Portuguese or English, following your Mac. You can switch in the **Language** menu.
-- It has been tested with one DDJ-FLX4 on macOS 15 with Apple silicon. If yours behaves differently, please [open an issue](https://github.com/seupedro/flx4-check/issues) and attach the report.
+- It has been tested with one DDJ-FLX4 on macOS 15 with Apple silicon. The Intel version passes the self-test but has not been tried on a real Intel Mac. If yours behaves differently, please [open an issue](https://github.com/seupedro/flx4-check/issues) and attach the report.
 
 ## Contributing
 

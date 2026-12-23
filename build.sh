@@ -1,12 +1,20 @@
 #!/bin/sh
-# Builds "build/FLX4 Check.app". Needs only the Xcode Command Line Tools.
+# ./build.sh       builds "build/FLX4 Check.app" for this Mac
+# ./build.sh dmg   builds it for Apple silicon and Intel and packs build/FLX4-Check.dmg
+# Needs only the Xcode Command Line Tools.
 set -e
 cd "$(dirname "$0")"
 VERSION=1.0.0
 APP="build/FLX4 Check.app"
 rm -rf "$APP" build/icon.iconset
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-swiftc -O -swift-version 5 -target "$(uname -m)-apple-macos13.0" Sources/*.swift -o "$APP/Contents/MacOS/flx4-check"
+ARCHS=$(uname -m)
+[ "$1" = dmg ] && ARCHS="arm64 x86_64"
+for A in $ARCHS; do
+  swiftc -O -swift-version 5 -target "$A-apple-macos13.0" Sources/*.swift -o "build/flx4-check-$A"
+done
+lipo -create $(for A in $ARCHS; do echo "build/flx4-check-$A"; done) -output "$APP/Contents/MacOS/flx4-check"
+rm -f build/flx4-check-*
 "$APP/Contents/MacOS/flx4-check" --icone build/icon.iconset
 iconutil -c icns build/icon.iconset -o "$APP/Contents/Resources/icon.icns"
 rm -rf build/icon.iconset
@@ -31,3 +39,12 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 PLIST
 codesign --force --sign - "$APP"
 echo "$APP"
+if [ "$1" = dmg ]; then
+  rm -rf build/dmg build/FLX4-Check.dmg
+  mkdir build/dmg
+  cp -R "$APP" build/dmg/
+  ln -s /Applications build/dmg/Applications
+  hdiutil create -quiet -volname "FLX4 Check" -srcfolder build/dmg -fs HFS+ -format UDZO build/FLX4-Check.dmg
+  rm -rf build/dmg
+  echo build/FLX4-Check.dmg
+fi
